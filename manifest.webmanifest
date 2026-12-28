@@ -1,35 +1,19 @@
 {
-  "name": "Activity Visualizer",
-  "short_name": "Activity Viz",
-  "description": "Turn any FIT, GPX or TCX activity into a 3D flyover, a full analysis, and a shareable video. Files never leave your device.",
+  "name": "路線動畫",
+  "short_name": "路線動畫",
+  "description": "上傳 .fit / .gpx（可多選，合併多段路線），自動產生 3D 飛越影片。檔案只在你的手機處理，不上傳。",
   "id": "/garmin-route-animator-web/",
   "start_url": "/garmin-route-animator-web/",
   "scope": "/garmin-route-animator-web/",
   "display": "standalone",
-  "background_color": "#101214",
-  "theme_color": "#101214",
+  "background_color": "#fdfdfc",
+  "theme_color": "#fdfdfc",
   "categories": [
     "sports",
     "health",
     "fitness"
   ],
   "icons": [
-    {
-      "src": "/garmin-route-animator-web/icons/icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png"
-    },
-    {
-      "src": "/garmin-route-animator-web/icons/icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png"
-    },
-    {
-      "src": "/garmin-route-animator-web/icons/maskable-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
-    },
     {
       "src": "/garmin-route-animator-web/favicon.svg",
       "sizes": "any",

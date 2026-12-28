@@ -1,15 +1,24 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-Hant">
   <head>
     <meta charset="UTF-8" />
     <script>try{var u=new URL(location.href);if(u.searchParams.has("v")){u.searchParams.delete("v");history.replaceState(history.state,"",u.pathname+u.search+u.hash)}}catch(e){}</script><base href="/garmin-route-animator-web/">
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
-    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
     <link rel="manifest" href="./manifest.webmanifest" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-title" content="Activity Viz" />
+    <meta name="apple-mobile-web-app-title" content="路線動畫" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Turn any FIT, GPX or TCX activity into a 3D flyover, a full analysis, and a shareable video. Files never leave your device." />
+    <meta name="description" content="上傳 .fit / .gpx（可多選，合併多段路線），自動產生 3D 飛越影片。檔案只在你的手機處理，不上傳。" />
+    <meta property="og:title" content="路線動畫｜路線，變成影片" />
+    <meta property="og:description" content="上傳 .fit / .gpx（可多選，合併多段路線），自動產生 3D 飛越影片。檔案只在你的手機處理，不上傳。" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://great6887.github.io/garmin-route-animator-web/" />
+    <meta property="og:locale" content="zh_TW" />
+    <meta property="og:image" content="https://great6887.github.io/garmin-route-animator-web/og-preview.svg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="路線動畫｜路線，變成影片" />
+    <meta name="twitter:description" content="上傳 .fit / .gpx，自動產生 3D 飛越影片。檔案只在你的手機處理，不上傳。" />
+    <meta name="twitter:image" content="https://great6887.github.io/garmin-route-animator-web/og-preview.svg" />
     <meta name="theme-color" content="#f5f6f8" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#101214" media="(prefers-color-scheme: dark)" />
     <!-- Map styles, vector tiles and glyphs come from OpenFreeMap: open the connection early. -->
@@ -18,7 +27,7 @@
     <link rel="preconnect" href="https://tiles.mapterhorn.com" crossorigin />
     <link rel="preconnect" href="https://s3.amazonaws.com" crossorigin />
     <link rel="dns-prefetch" href="https://server.arcgisonline.com" />
-    <title>Activity Visualizer</title>
+    <title>路線動畫｜路線，變成影片</title>
     <!-- DEM 404 fallback: synthesize missing high-zoom Mapterhorn tiles so map load cannot hang. -->
     <script src="./dem-fallback.js?h=890d89e99d"></script>
     <script>

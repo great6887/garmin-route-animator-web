@@ -5,7 +5,8 @@
    4. Preview thumbnails on main option buttons (inline SVG, no assets)
    5. Sample route preloaded at idle + fetch cache, so the demo is instant
    6. 4-step bar (Home/Load/Preview/Export) replacing the app's 6 steps
-   Loaded before the app module; must never break upload->flyover->export. */
+   Loaded before the app module; must never break upload->flyover->export.
+   2026-12-28: map/globe brightness lowered in bundle (raster grades + real-sun cap). */
 (function () {
   'use strict';
 

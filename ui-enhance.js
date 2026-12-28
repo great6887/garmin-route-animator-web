@@ -1194,7 +1194,7 @@
     var range = document.querySelector(
       'input[type="range"][aria-label="Playback position"]');
     if (range && Number(range.max) > cur) cur = Number(range.max);
-    return Math.max(nat, cur);
+    return nat > 0 ? nat : cur;
   }
   function capSliderMax(key) {
     var base = Math.max(capNatural(), effCap(key) || 0, 60);
@@ -1206,25 +1206,31 @@
     var photos = Number(window.__uxPhotoCount) || step2.photos.length;
     if (!cap) {
       return t('預估總時間：約 ' + (natural ? fmtMS(natural) : '—') +
-        '（不限；拉動拉霸即可設定上限，含開場、照片、結尾；已選 ' + photos + ' 張照片）',
+        '（不限，自然長度；拉動拉霸即可設定目標總時間，可拉長也可縮短，含開場、照片、結尾；已選 ' + photos + ' 張照片）',
         'Estimated total: ~' + (natural ? fmtMS(natural) : '—') +
-        ' (no limit; drag the slider to set one, incl. opening, photos, ending; ' + photos + ' photo(s))');
+        ' (natural length; drag the slider to set a target total, longer or shorter, incl. opening, photos, ending; ' + photos + ' photo(s))');
     }
-    if (natural && cap >= natural) {
-      return t('上限 ' + fmtMS(cap) + ' · 預估總時間：約 ' + fmtMS(natural) +
-        '，已低於上限，不壓縮（上限只縮短、不拉長；已選 ' + photos + ' 張照片）',
-        'Limit ' + fmtMS(cap) + ' · Estimated total: ~' + fmtMS(natural) +
-        ', already under the limit, no compression (limit only shortens; ' + photos + ' photo(s))');
+    if (natural && cap > natural + 0.5) {
+      return t('目標 ' + fmtMS(cap) + ' · 預估總時間：約 ' + fmtMS(cap) +
+        '，比自然長度 ' + fmtMS(natural) + ' 拉長（放慢路線播放；已選 ' + photos + ' 張照片）',
+        'Target ' + fmtMS(cap) + ' · Estimated total: ~' + fmtMS(cap) +
+        ', stretched from natural ' + fmtMS(natural) + ' (route plays slower; ' + photos + ' photo(s))');
     }
-    return t('上限 ' + fmtMS(cap) + ' · 預估總時間：約 ' + fmtMS(cap) +
-      '，將壓縮到上限內（含開場、照片、結尾；已選 ' + photos + ' 張照片）',
-      'Limit ' + fmtMS(cap) + ' · Estimated total: ~' + fmtMS(cap) +
-      ', will compress to fit (incl. opening, photos, ending; ' + photos + ' photo(s))');
+    if (natural && cap < natural - 0.5) {
+      return t('目標 ' + fmtMS(cap) + ' · 預估總時間：約 ' + fmtMS(cap) +
+        '，比自然長度 ' + fmtMS(natural) + ' 縮短（含開場、照片、結尾；已選 ' + photos + ' 張照片）',
+        'Target ' + fmtMS(cap) + ' · Estimated total: ~' + fmtMS(cap) +
+        ', shortened from natural ' + fmtMS(natural) + ' (incl. opening, photos, ending; ' + photos + ' photo(s))');
+    }
+    return t('目標 ' + fmtMS(cap) + ' · 預估總時間：約 ' + fmtMS(cap) +
+      '，與自然長度相同（含開場、照片、結尾；已選 ' + photos + ' 張照片）',
+      'Target ' + fmtMS(cap) + ' · Estimated total: ~' + fmtMS(cap) +
+      ', same as natural length (incl. opening, photos, ending; ' + photos + ' photo(s))');
   }
   function capGroupHtml(key) {
     var cap = effCap(key);
     var sliderVal = cap || Math.max(15, Math.round((capNatural() || 60) / 5) * 5);
-    return '<div class="lbl">' + t('總時間上限', 'Total time limit') +
+    return '<div class="lbl">' + t('目標總時間', 'Target total time') +
       '</div><div class="opts"><button type="button" data-ux-cap-none="1"' +
       (!cap ? ' class="on"' : '') + '><span class="ux-check">✓</span>' +
       '<span class="ux-spacer" aria-hidden="true"></span>' +
@@ -1232,10 +1238,10 @@
       '<div class="ux-cap-row">' +
       '<input type="range" data-ux-cap-range="1" min="15" max="' + capSliderMax(key) +
       '" step="5" value="' + sliderVal + '" aria-label="' +
-      t('總時間上限', 'Total time limit') + '">' +
+      t('目標總時間', 'Target total time') + '">' +
       '<input type="text" data-ux-cap-text="1" value="' + fmtMS(sliderVal) +
       '" inputmode="numeric" aria-label="' +
-      t('總時間上限（分:秒）', 'Total time limit (m:ss)') + '"></div>' +
+      t('目標總時間（分:秒）', 'Target total time (m:ss)') + '"></div>' +
       '<div class="ux-cap-est" data-ux-cap-est="1">' +
       capEstimateText(key) + '</div></div>';
   }

@@ -889,7 +889,7 @@
 
   /* ---------- 6. 4-step bar ---------- */
   function currentStep() {
-    var p = location.pathname.replace(/\/garmin-route-animator/, '') || '/';
+    var p = location.pathname.replace(/^\/garmin-route-animator(-web)?(?=\/|$)/, '') || '/';
     if (p === '/' || p === '') return 1;
     if (/^\/(check|overview|analysis|library)/.test(p)) return 2;
     if (/^\/flyover/.test(p)) return 3;
@@ -2040,10 +2040,10 @@
   var step2Pending = 0; // separate from pendingLoad (toast logic clears that on nav)
   var step2El = null;
   function appPath() {
-    return location.pathname.replace(/^\/garmin-route-animator/, '') || '/';
+    return location.pathname.replace(/^\/garmin-route-animator(-web)?(?=\/|$)/, '') || '/';
   }
   function navigateApp(path, replace) {
-    var base = /^\/garmin-route-animator/.test(location.pathname) ? '/garmin-route-animator' : '';
+    var m = location.pathname.match(/^\/garmin-route-animator(-web)?(?=\/|$)/); var base = m ? m[0] : '';
     if (replace) history.replaceState({}, '', base + path);
     else history.pushState({}, '', base + path);
     window.dispatchEvent(new PopStateEvent('popstate'));

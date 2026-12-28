@@ -613,7 +613,13 @@
     '.ux-cap-row input[type=text]{width:58px;flex:none;padding:7px 4px;border:1px solid rgba(43,43,40,.20);border-radius:9px;font-size:13px;text-align:center;font-family:inherit;font-variant-numeric:tabular-nums;background:#fff;color:#2b2b28}',
     '.ux-cap-est{font-size:11.5px;color:rgba(43,43,40,.62);padding:2px 10px 8px;font-variant-numeric:tabular-nums}',
     '.ux-cap-off{opacity:.55}',
-    '.ux-simple-panel .photos-btn{width:100%;padding:13px;border-radius:999px;border:1px solid rgba(43,43,40,.16);background:#fff;color:#2b2b28;font-size:13px;cursor:pointer;font-family:inherit}',
+    '.ux-simple-panel .photos-btn{display:block;width:100%;box-sizing:border-box;text-align:center;padding:13px;border-radius:999px;border:1px solid rgba(43,43,40,.16);background:#fff;color:#2b2b28;font-size:13px;cursor:pointer;font-family:inherit}',
+    '.ux-photo-list{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}',
+    '.ux-photo-item{position:relative;width:64px;height:64px;border-radius:12px;overflow:hidden;background:#f0f0ed;box-shadow:inset 0 0 0 1px rgba(43,43,40,.10)}',
+    '.ux-photo-item img{width:100%;height:100%;object-fit:cover;display:block}',
+    '.ux-photo-item.staged{outline:2px dashed rgba(249,115,22,.75);outline-offset:-2px}',
+    '.ux-photo-del{position:absolute;top:3px;right:3px;width:22px;height:22px;border:0;border-radius:50%;background:rgba(43,43,40,.72);color:#fff;font-size:13px;line-height:1;cursor:pointer;padding:0}',
+    '.ux-photo-note{font-size:11.5px;color:rgba(43,43,40,.62);margin:0 0 8px}',
     /* Multi-route merge  */
     '#ux-step2 .seg-list{display:flex;flex-direction:column;gap:12px;margin-top:22px}',
     '#ux-step2 .seg{display:flex;gap:12px;background:#fff;border:1px solid rgba(43,43,40,.10);border-radius:18px;padding:12px}',
@@ -883,7 +889,7 @@
 
   /* ---------- 6. 4-step bar ---------- */
   function currentStep() {
-    var p = location.pathname.replace(/\/garmin-route-animator-web/, '') || '/';
+    var p = location.pathname.replace(/\/garmin-route-animator/, '') || '/';
     if (p === '/' || p === '') return 1;
     if (/^\/(check|overview|analysis|library)/.test(p)) return 2;
     if (/^\/flyover/.test(p)) return 3;
@@ -969,6 +975,23 @@
       if (est) est.textContent = capEstimateText(key);
     });
     panel.addEventListener('change', function (e) {
+      var pin = e.target.closest && e.target.closest('input[data-ux-photos-input]');
+      if (pin) {
+        var files = pin.files ? [].slice.call(pin.files) : [];
+        pin.value = '';
+        if (!files.length) return;
+        if (key === 'export') {
+          step2.photos = step2.photos.concat(files);
+          injectStep2Photos();
+          document.querySelectorAll('.ux-simple-panel').forEach(function (pn) { pn._uxSig = null; });
+          paintSimplePanels();
+          showToast(t('已加入 ' + files.length + ' 張照片',
+            'Added ' + files.length + ' photo(s)'), false);
+        } else {
+          stagePhotos(files);
+        }
+        return;
+      }
       var txt = e.target.closest && e.target.closest('input[data-ux-cap-text]');
       if (!txt) return;
       var v = parseMS(txt.value);
@@ -1230,6 +1253,52 @@
     }
     renderConfirmBar();
   }
+  /* Step 3 photos (2026-12-28 fix): the old button created a detached
+     <input type=file> and clicked it -- iOS Safari ignores clicks on
+     inputs not in the DOM, so the picker never opened on iPhone
+     (Step 2 worked because its input is in the DOM). Now the panel
+     carries a real <label for> + in-DOM input, shows thumbnails, and
+     stages additions until Confirm, like every other Step 3 setting. */
+  var stagedPhotos = [];
+  var thumbUrls = new WeakMap();
+  function thumbUrl(f) {
+    if (!thumbUrls.has(f)) {
+      try { thumbUrls.set(f, URL.createObjectURL(f)); }
+      catch (e) { thumbUrls.set(f, ''); }
+    }
+    return thumbUrls.get(f);
+  }
+  function photoListHtml(key) {
+    var items = step2.photos.map(function (f, i) {
+      return '<div class="ux-photo-item"><img alt="" src="' + thumbUrl(f) + '">' +
+        (key === 'flyover'
+          ? '<button type="button" class="ux-photo-del" data-ux-photo-del="' + i +
+            '" aria-label="' + t('刪除照片', 'Delete photo') + '">×</button>' : '') +
+        '</div>';
+    }).concat(stagedPhotos.map(function (f, i) {
+      return '<div class="ux-photo-item staged"><img alt="" src="' + thumbUrl(f) + '">' +
+        '<button type="button" class="ux-photo-del" data-ux-photo-del-staged="' + i +
+        '" aria-label="' + t('刪除照片', 'Delete photo') + '">×</button></div>';
+    }));
+    if (!items.length) return '';
+    return '<div class="ux-photo-list">' + items.join('') + '</div>' +
+      (stagedPhotos.length
+        ? '<div class="ux-photo-note">' + t(
+            '橘色虛線是新加入的照片，按「確認套用」後才會出現在預覽。',
+            'Dashed orange photos are new; confirm to apply them to the preview.') + '</div>'
+        : '');
+  }
+  function stagePhotos(files) {
+    if (!files.length) return;
+    stagedPhotos = stagedPhotos.concat(files);
+    pendingSettings = pendingSettings.filter(function (p) { return p.kind !== 'photos'; });
+    pendingSettings.push({ kind: 'photos', el: null, value: stagedPhotos.length });
+    renderConfirmBar();
+    document.querySelectorAll('.ux-simple-panel').forEach(function (pn) { pn._uxSig = null; });
+    paintSimplePanels();
+    showToast(t('已選 ' + files.length + ' 張照片，確認後套用到預覽',
+      files.length + ' photo(s) selected; confirm to apply'), false);
+  }
   function simplePanelHtml(key) {
     var btns = appMapButtons(key);
     var pressed = btns.findIndex(function (x) {
@@ -1270,12 +1339,16 @@
       html += '<div class="ux-pause-group" data-ux="seg-pause">' +
         pauseGroupHtml() + '</div>';
     }
+    var totalPhotos = step2.photos.length + stagedPhotos.length;
     html += '<div class="lbl">' + t('照片', 'Photos') + '</div>' +
-      '<button type="button" class="photos-btn" data-ux-photos="1">' +
-      (step2.photos.length
-        ? t('加入照片（已選 ' + step2.photos.length + ' 張）',
-            'Add photos (' + step2.photos.length + ' selected)')
-        : t('加入照片', 'Add photos')) + '</button>';
+      photoListHtml(key) +
+      '<label class="photos-btn" for="ux-photos-input-' + key + '">' +
+      (totalPhotos
+        ? t('加入照片（已選 ' + totalPhotos + ' 張）',
+            'Add photos (' + totalPhotos + ' selected)')
+        : t('加入照片', 'Add photos')) + '</label>' +
+      '<input type="file" id="ux-photos-input-' + key +
+      '" data-ux-photos-input="1" accept="image/*,.heic,.heif" multiple hidden>';
     return html;
   }
   function paintSimplePanels() {
@@ -1294,7 +1367,7 @@
       if (panel.style.display === 'none') return;
       var sig = [key, lang, segPause, totalCap,
         Math.round(Number(window.__uxTotalDuration) || 0),
-        Number(window.__uxPhotoCount) || 0, step2.photos.length,
+        Number(window.__uxPhotoCount) || 0, step2.photos.length, stagedPhotos.length,
         multi.active && multi.segments.length,
         appMapButtons(key).map(function (x) {
           return x.getAttribute('aria-pressed') === 'true' ? '1' : '0';
@@ -1342,29 +1415,37 @@
       setTimeout(paintSimplePanels, 60);
       return;
     }
-    var photosBtn = e.target.closest && e.target.closest('button[data-ux-photos]');
-    if (!photosBtn) return;
-    if (key === 'export') {
-      var fs = document.querySelector('main fieldset');
-      var add = fs && [].slice.call(fs.querySelectorAll('button')).filter(
-        function (x) { return /加入照片|Add photos/.test(x.innerText || ''); })[0];
-      if (add) add.click();
+    var delStaged = e.target.closest && e.target.closest('button[data-ux-photo-del-staged]');
+    if (delStaged) {
+      stagedPhotos.splice(Number(delStaged.getAttribute('data-ux-photo-del-staged')), 1);
+      if (!stagedPhotos.length) {
+        pendingSettings = pendingSettings.filter(function (p) { return p.kind !== 'photos'; });
+        renderConfirmBar();
+      }
+      document.querySelectorAll('.ux-simple-panel').forEach(function (pn) { pn._uxSig = null; });
+      paintSimplePanels();
       return;
     }
-    var inp = document.createElement('input');
-    inp.type = 'file';
-    inp.accept = 'image/*,.heic,.heif';
-    inp.multiple = true;
-    inp.addEventListener('change', function () {
-      if (inp.files && inp.files.length) {
-        step2.photos = step2.photos.concat([].slice.call(inp.files));
-        injectStep2Photos();
-        showToast(t('已加入 ' + inp.files.length + ' 張照片',
-          'Added ' + inp.files.length + ' photo(s)'), false);
-        paintSimplePanels();
-      }
-    });
-    inp.click();
+    var del = e.target.closest && e.target.closest('button[data-ux-photo-del]');
+    if (del) {
+      // Applied photo: remove via the app's own photo list if present,
+      // else drop it from our list and re-inject the remainder.
+      var idx = Number(del.getAttribute('data-ux-photo-del'));
+      var appDels = [].slice.call(document.querySelectorAll('button')).filter(
+        function (x) {
+          return !x.closest('[data-ux]') &&
+            /remove|delete|移除|刪除/i.test(
+              (x.getAttribute('aria-label') || '') + ' ' + (x.title || ''));
+        });
+      step2.photos.splice(idx, 1);
+      if (appDels[idx]) { applyingSettings = true; appDels[idx].click(); applyingSettings = false; }
+      step2.injected = Math.min(step2.injected, step2.photos.length);
+      window.__uxPhotoCount = step2.photos.length;
+      document.querySelectorAll('.ux-simple-panel').forEach(function (pn) { pn._uxSig = null; });
+      paintSimplePanels();
+      showToast(t('已刪除照片', 'Photo deleted'), false);
+      return;
+    }
   }
 
   /* ---------- Settings confirm (2026-12-26) ----------
@@ -1409,7 +1490,7 @@
     paintingPending = true;
     clearPendingMarks();
     pendingSettings.forEach(function (p) {
-      if (p.kind === 'cap' || !p.el) return;
+      if (p.kind === 'cap' || p.kind === 'photos' || !p.el) return;
       if (p.kind === 'check') {
         var lab = p.el.closest('label') || p.el;
         lab.classList.add('ux-pending', p.value ? 'ux-staged-sel' : 'ux-staged-off');
@@ -1437,6 +1518,7 @@
     paintingPending = false;
   }
   function cancelSettings() {
+    stagedPhotos = [];
     pendingSettings.forEach(function (p) {
       if (p.kind === 'check') p.el.checked = !p.value; // untick back
     });
@@ -1473,6 +1555,13 @@
       try {
         if (it.kind === 'pause') { setSegPause(it.value); paintPauseGroups(); rebuildTimeline(); }
         else if (it.kind === 'cap') { setTotalCap(it.value); rebuildTimeline(); setTimeout(paintSimplePanels, 700); }
+        else if (it.kind === 'photos') {
+          step2.photos = step2.photos.concat(stagedPhotos);
+          stagedPhotos = [];
+          injectStep2Photos();
+          document.querySelectorAll('.ux-simple-panel').forEach(function (pn) { pn._uxSig = null; });
+          setTimeout(paintSimplePanels, 300);
+        }
         else if (it.kind === 'button') it.el.click();
         else if (it.kind === 'check') it.el.click(); // DOM tick was pre-moved
         else if (it.kind === 'value') setNativeValue(it.el, it.value);
@@ -1951,10 +2040,10 @@
   var step2Pending = 0; // separate from pendingLoad (toast logic clears that on nav)
   var step2El = null;
   function appPath() {
-    return location.pathname.replace(/^\/garmin-route-animator-web/, '') || '/';
+    return location.pathname.replace(/^\/garmin-route-animator/, '') || '/';
   }
   function navigateApp(path, replace) {
-    var base = /^\/garmin-route-animator-web/.test(location.pathname) ? '/garmin-route-animator-web' : '';
+    var base = /^\/garmin-route-animator/.test(location.pathname) ? '/garmin-route-animator' : '';
     if (replace) history.replaceState({}, '', base + path);
     else history.pushState({}, '', base + path);
     window.dispatchEvent(new PopStateEvent('popstate'));

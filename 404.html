@@ -19,7 +19,7 @@
     <meta name="twitter:title" content="路線動畫｜路線，變成影片" />
     <meta name="twitter:description" content="上傳 .fit / .gpx，自動產生 3D 飛越影片。檔案只在你的手機處理，不上傳。" />
     <meta name="twitter:image" content="https://great6887.github.io/garmin-route-animator-web/og-preview.svg" />
-    <meta name="theme-color" content="#f5f6f8" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#f6f1e8" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#101214" media="(prefers-color-scheme: dark)" />
     <!-- Map styles, vector tiles and glyphs come from OpenFreeMap: open the connection early. -->
     <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin />
@@ -37,7 +37,7 @@
         if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
       } catch (e) {}
     </script>
-    <script src="./ui-enhance.js?h=561c92cfeb"></script>
+    <script src="./ui-enhance.js?h=a82b53d977"></script>
     <script type="module" crossorigin src="./assets/index-BpU8OtNM.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/rolldown-runtime-hePW80VL.js">
     <link rel="modulepreload" crossorigin href="./assets/react-DdtXFhAH.js">
@@ -49,27 +49,28 @@
     <div id="root"></div>
   <!-- UI 定案 2026-12-26: 淺色/細字體/小字/極簡/寬鬆/地圖卡片 -->
 <style>
-html,body{background:#fdfdfc!important}
-body{font-family:-apple-system,system-ui,"PingFang TC","Microsoft JhengHei",sans-serif!important;font-weight:300;color:#2b2b28}
+html,body{background:#f6f1e8!important}
+body{font-family:-apple-system,system-ui,"PingFang TC","Microsoft JhengHei",sans-serif!important;font-weight:300;color:#4a4038}
+h1,h2,h3{font-family:"Iowan Old Style",Charter,Georgia,"Songti TC","PMingLiU",serif;color:#2e2620}
 h1,h2,h3{font-weight:400!important;letter-spacing:.01em}
 h1{font-size:18px!important;line-height:1.35!important}
 h2{font-size:17px!important}
-.btn-primary{background:#2b2b28!important;color:#fff!important;border-radius:999px!important;font-weight:500!important}
-#landing{position:fixed;inset:0;z-index:9999;background:#fdfdfc;color:#2b2b28;overflow-y:auto;display:none}
+.btn-primary{background:#9e2a1f!important;color:#fff!important;border-radius:10px!important;font-weight:500!important}
+#landing{position:fixed;inset:0;z-index:9999;background:#f6f1e8;color:#4a4038;overflow-y:auto;display:none}
 #landing.show{display:block}
 #landing .wrap{max-width:430px;margin:0 auto;padding:34px 28px 36px;display:flex;flex-direction:column;min-height:100%;box-sizing:border-box}
-#landing .step{font-size:9px;letter-spacing:.24em;opacity:.5;font-weight:500}
-#landing h1{margin:14px 0 8px;font-size:18px;font-weight:400}
-#landing .sub{font-size:11.5px;line-height:1.75;opacity:.65;font-weight:300}
-#landing .card{height:230px;border-radius:22px;position:relative;overflow:hidden;margin-top:20px;box-shadow:0 14px 32px rgba(60,80,65,.20);background:radial-gradient(130% 95% at 25% 0%,#d7e4d2,#a9c0a4 40%,#74917c 75%,#52705e 100%);cursor:pointer;border:0;padding:0;width:100%}
+#landing .step{font-size:11px;letter-spacing:.18em;color:#9e2a1f;font-weight:500}
+#landing h1{margin:14px 0 10px;font-size:27px!important;font-weight:500!important;line-height:1.3!important}
+#landing .sub{font-size:12.5px;line-height:1.75;color:#756a5e;font-weight:300}
+#landing .card{height:230px;border-radius:16px;position:relative;overflow:hidden;margin-top:22px;box-shadow:none;border:1px solid rgba(62,48,38,.16);background:radial-gradient(130% 95% at 25% 0%,#d7e4d2,#a9c0a4 40%,#74917c 75%,#52705e 100%);cursor:pointer;border:0;padding:0;width:100%}
 #landing .card svg{position:absolute;inset:0;width:100%;height:100%}
 #landing .card video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 38%}
-#landing .badge{position:absolute;top:12px;left:12px;background:rgba(0,0,0,.45);color:#fff;font-size:10px;padding:4px 9px;border-radius:999px;letter-spacing:.08em}
+#landing .badge{position:absolute;top:12px;left:12px;background:rgba(253,251,246,.92);color:#2e2620;border:1px solid rgba(62,48,38,.16);font-size:10px;padding:4px 9px;border-radius:999px;letter-spacing:.08em}
 #landing .play{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.94);display:flex;align-items:center;justify-content:center;font-size:14px;color:#2b2b28}
 #landing .hud{position:absolute;left:14px;right:14px;bottom:12px;color:#fff;font-size:10px;display:flex;justify-content:space-between;text-shadow:0 1px 6px rgba(0,0,0,.45)}
 #landing .spacer{flex:none;height:22px}
-#landing .cta{background:#2b2b28;color:#fff;text-align:center;padding:14px;border-radius:999px;font-size:13px;font-weight:500;border:0;width:100%;cursor:pointer}
-#landing .ghost{text-align:center;padding:13px;font-size:11.5px;opacity:.6;background:none;border:0;width:100%;cursor:pointer;color:#2b2b28}
+#landing .cta{background:#9e2a1f;color:#fff;text-align:center;padding:14px;border-radius:10px;letter-spacing:.06em;font-size:13px;font-weight:500;border:0;width:100%;cursor:pointer}
+#landing .ghost{text-align:center;padding:13px;font-size:12.5px;background:transparent;border:1px solid rgba(62,48,38,.45);border-radius:10px;width:100%;cursor:pointer;color:#2e2620;margin-top:10px}
 </style>
 <div id="landing" aria-label="首頁">
   <div class="wrap">

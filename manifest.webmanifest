@@ -6,8 +6,8 @@
   "start_url": "/garmin-route-animator-web/",
   "scope": "/garmin-route-animator-web/",
   "display": "standalone",
-  "background_color": "#f6f1e8",
-  "theme_color": "#f6f1e8",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
   "categories": [
     "sports",
     "health",

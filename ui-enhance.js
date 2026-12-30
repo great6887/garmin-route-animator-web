@@ -752,9 +752,10 @@
     '#ux-step2 .name-input{font-family:var(--mu-serif);color:var(--mu-strong);border-bottom-color:var(--mu-line-s)}',
     '#ux-step2 .name-input:focus{border-bottom-color:var(--mu-ink)}',
     '#ux-step2 .map{border-radius:16px;border:1px solid var(--mu-line);box-shadow:none}',
-    '#ux-step2 .stats{display:grid;grid-template-columns:repeat(4,1fr);background:var(--mu-raised);border:1px solid var(--mu-line);border-radius:14px;padding:0;margin-top:18px;overflow:hidden}',
-    '#ux-step2 .stats .s{width:auto;padding:12px 8px;text-align:center;border-left:1px solid var(--mu-line);border-top:1px solid var(--mu-line);margin:-1px 0 0 -1px}',
-    '#ux-step2 .stats .v{font-family:var(--mu-serif);font-size:16px;color:var(--mu-strong)}',
+    '#ux-step2 .stats{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;gap:1px;background:var(--mu-line);border:1px solid var(--mu-line);border-radius:14px;padding:0;margin-top:18px;overflow:hidden}',
+    '#ux-step2 .stats .s{width:auto;min-width:0;padding:12px 6px;text-align:center;background:var(--mu-raised);box-sizing:border-box}',
+    '#ux-step2 .stats .v{font-family:var(--mu-serif);font-size:16px;color:var(--mu-strong);white-space:normal;overflow-wrap:anywhere;line-height:1.25}',
+    '#ux-step2 .stats .sub2{overflow-wrap:anywhere}',
     '#ux-step2 .stats .l{color:var(--mu-muted);opacity:1}',
     '#ux-step2 .cta{background:var(--mu-ink);border-radius:10px;letter-spacing:.06em}',
     '#ux-step2 .secondary{background:transparent;color:var(--mu-strong);border-color:var(--mu-line-s);border-radius:10px}',
@@ -2499,6 +2500,18 @@
         fTime: fTime, fPace: fPace, fHr: fHr, fGain: fGain, fBest: fBest };
     }
   }
+  function fillStats(el, items) {
+    var n = items.length;
+    var cols = n >= 5 || n === 3 ? 3 : n === 4 ? 2 : Math.max(n, 1);
+    el.style.gridTemplateColumns = 'repeat(' + cols + ',1fr)';
+    var html = items.map(function (x) {
+      return '<div class="s"><div class="v">' + escHtml(x[0]) + '</div><div class="l">' + x[1] + '</div>' +
+        (x[2] ? '<div class="sub2">' + escHtml(x[2]) + '</div>' : '') + '</div>';
+    }).join('');
+    var fillers = (cols - (n % cols)) % cols;
+    for (var i = 0; i < fillers; i++) html += '<div class="s" aria-hidden="true"></div>';
+    el.innerHTML = html;
+  }
   function renderStep2() {
     buildStep2();
     if (!multi.active) scrapeStep2();
@@ -2566,9 +2579,7 @@
       if (hasEle && totalGain > 0) {
         mstats.push(['+' + Math.round(totalGain) + 'm', t('總爬升', 'ELEV GAIN')]);
       }
-      step2El.querySelector('.stats').innerHTML = mstats.map(function (x) {
-        return '<div class="s"><div class="v">' + x[0] + '</div><div class="l">' + x[1] + '</div></div>';
-      }).join('');
+      fillStats(step2El.querySelector('.stats'), mstats);
       renderMultiList();
       var pauseEl = step2El.querySelector('#ux-m-pause');
       pauseEl.style.display = '';
@@ -2613,10 +2624,7 @@
       else if (d.hr && /\d/.test(d.hr)) stats.push([d.hr.replace(/\s+/g, ''), t('平均心率', 'AVG HR'), '']);
       if (d.fGain && /\d/.test(d.fGain[0])) stats.push([d.fGain[0].replace(/\s+/g, ''), t('總爬升', 'ELEV GAIN'), d.fGain[1]]);
       if (d.fBest && /\d/.test(d.fBest[0])) stats.push([d.fBest[0].replace(/\s+/g, ''), t('最佳配速', 'BEST PACE'), d.fBest[1]]);
-      step2El.querySelector('.stats').innerHTML = stats.map(function (x) {
-        return '<div class="s"><div class="v">' + escHtml(x[0]) + '</div><div class="l">' + x[1] + '</div>' +
-          (x[2] ? '<div class="sub2">' + escHtml(x[2]) + '</div>' : '') + '</div>';
-      }).join('');
+      fillStats(step2El.querySelector('.stats'), stats);
       step2El.querySelector('#ux-m-list').innerHTML = '';
       step2El.querySelector('#ux-m-pause').style.display = 'none';
       note.textContent = '';
